@@ -22,7 +22,7 @@ export const test = base.extend<AuthFixtures>({
 
     expect(
       response.status(),
-      `Falha na autenticação: ${JSON.stringify(responseBody)}`,
+      'Falha na autenticação do lojista.',
     ).toBe(200);
 
     expect(responseBody.token).toBeTruthy();
@@ -32,21 +32,30 @@ export const test = base.extend<AuthFixtures>({
 
   sellerPage: async ({ page, sellerToken }, use) => {
     page.on('response', async (response) => {
-  if (
-    response.url().includes('/seller/orders') &&
-    response.request().method() === 'GET'
-  ) {
-    console.log('\n========== RESPOSTA DA LISTAGEM DE PEDIDOS ==========');
-    console.log('URL:', response.url());
-    console.log('HTTP:', response.status());
+      if (
+        response.url().includes('/seller/orders') &&
+        response.request().method() === 'GET'
+      ) {
+        console.log(
+          '\n========== RESPOSTA DA LISTAGEM DE PEDIDOS =========='
+        );
+        console.log('HTTP:', response.status());
 
-    try {
-      console.log('JSON:', await response.json());
-    } catch {
-      console.log('Não foi possível ler a resposta como JSON.');
-    }
-  }
-});
+        try {
+          const body = await response.json();
+
+          console.log(
+            'Quantidade de pedidos:',
+            Array.isArray(body) ? body.length : 0,
+          );
+        } catch {
+          console.log(
+            'Não foi possível ler a resposta como JSON.'
+          );
+        }
+      }
+    });
+
     await page.addInitScript((token) => {
       localStorage.setItem('token', token);
 
@@ -64,12 +73,12 @@ export const test = base.extend<AuthFixtures>({
 
     await page.goto(process.env.UI_URL!);
 
-// Entra no painel do lojista.
-await page.getByRole('link', { name: 'Minha Loja' }).click();
+    // Entra no painel do lojista.
+    await page.getByRole('link', { name: 'Minha Loja' }).click();
 
-await page.waitForURL('**/painel.html');
+    await page.waitForURL('**/painel.html');
 
-await use(page);
+    await use(page);
   },
 });
 

@@ -18,8 +18,10 @@ test.describe('Módulo 11 - Gestão de Entregas e Status', () => {
     console.log('\n========== API-01 ==========');
     console.log('Status HTTP:', response.status());
     console.log('Content-Type:', response.headers()['content-type']);
-    console.log('Pedidos encontrados:', body.length);
-    console.log('JSON:', JSON.stringify(body, null, 2));
+    console.log(
+      'Pedidos encontrados:',
+      Array.isArray(body) ? body.length : 0,
+    );
 
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('application/json');
@@ -64,8 +66,8 @@ test.describe('Módulo 11 - Gestão de Entregas e Status', () => {
 
     console.log('\n========== API-02 ==========');
     console.log('Status HTTP:', response.status());
-    console.log('Content-Type:', response.headers()['content-type']);
-    console.log('JSON:', JSON.stringify(body, null, 2));
+    console.log('Status esperado:', 'shipped');
+    console.log('Status retornado:', body.order?.status);
 
     expect(response.status()).toBe(200);
     expect(body.message).toBe('Status atualizado.');
@@ -104,7 +106,8 @@ test.describe('Módulo 11 - Gestão de Entregas e Status', () => {
 
     console.log('\n========== API-03 ==========');
     console.log('Status HTTP:', response.status());
-    console.log('JSON:', JSON.stringify(body, null, 2));
+    console.log('Status esperado:', 'delivered');
+    console.log('Status retornado:', body.order?.status);
 
     expect(response.status()).toBe(200);
     expect(body.order.status).toBe('delivered');
@@ -142,7 +145,7 @@ test.describe('Módulo 11 - Gestão de Entregas e Status', () => {
 
     console.log('\n========== API-04 ==========');
     console.log('Status HTTP:', response.status());
-    console.log('Erro:', body.error);
+    console.log('Erro retornado:', body.error);
 
     expect(response.status()).toBe(400);
     expect(body.error).toBe('Status de pedido inválido.');
@@ -155,7 +158,7 @@ test.describe('Módulo 11 - Gestão de Entregas e Status', () => {
 
     console.log('\n========== API-05 ==========');
     console.log('Status HTTP:', response.status());
-    console.log('Erro:', body.error);
+    console.log('Erro retornado:', body.error);
 
     expect(response.status()).toBe(403);
     expect(body.error).toBe('Token não fornecido.');
@@ -181,7 +184,7 @@ test.describe('Módulo 11 - Gestão de Entregas e Status', () => {
 
     console.log('\n========== API-06 ==========');
     console.log('Status HTTP:', response.status());
-    console.log('Erro:', body.error);
+    console.log('Erro retornado:', body.error);
 
     expect(response.status()).toBe(404);
     expect(body.error).toBe(
